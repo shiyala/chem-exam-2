@@ -322,6 +322,37 @@ figure.dg figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
 .dg .dot { fill: var(--text); stroke: none; } .dg .solid { fill: var(--text); stroke: none; }
 .dg .ah { fill: var(--text); } .dg .ah-ac { fill: var(--accent); }
 
+/* Printable mock exam */
+.mock-opts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; font-size: 14px; }
+.mock-opts input { margin-right: 6px; }
+.mock-head { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin: 0 0 14px; }
+.mock-title { font-weight: 700; font-size: 1.1rem; }
+.mock-fields { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 8px 0; }
+.mock-list { list-style: none; counter-reset: mq; padding: 0; margin: 0; }
+.mock-q { counter-increment: mq; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px 14px 48px; margin: 0 0 12px; position: relative; }
+.mock-q::before { content: counter(mq) "."; position: absolute; left: 16px; top: 14px; font-weight: 700; }
+.mock-qhead { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+.mock-text { overflow-wrap: anywhere; }
+.mock-space { display: none; }
+.mock-ans { margin-top: 10px; padding: 10px 12px; background: var(--good-bg); border-radius: 9px; font-size: 15px; }
+.mock-show { margin-top: 10px; }
+.mock-sheet, .mock-key { display: none; }
+.mock-sheet h2, .mock-key h2 { font-size: 1.2rem; }
+.mock-key ol { padding-left: 22px; } .mock-key li { margin-bottom: 8px; }
+@media print {
+  :root, :root[data-theme="dark"], :root:not([data-theme="light"]) { --bg: #fff; --surface: #fff; --surface-2: #f2f2f2; --text: #000; --muted: #333; --border: #888; --good-bg: #fff; }
+  @page { margin: 14mm 14mm 16mm; }
+  body { background: #fff; color: #000; font-size: 11pt; line-height: 1.4; }
+  main { max-width: none; margin: 0; padding: 0; }
+  .mock-screen, .mock-controls, .mock-show, .mock-ans { display: none !important; }
+  .mock-head { border: 1.5px solid #000; border-radius: 0; }
+  .mock-q { border: none; border-radius: 0; box-shadow: none; padding: 0 0 0 28px; margin: 0 0 4mm; break-inside: avoid; page-break-inside: avoid; }
+  .mock-q::before { left: 0; top: 0; }
+  .mock-space { display: block; }
+  .mock-sheet { display: block; break-before: page; page-break-before: always; }
+  .mock-key { display: block; break-before: page; page-break-before: always; font-size: 10pt; }
+  .no-key .mock-key, .no-sheet .mock-sheet { display: none !important; }
+}
 @media print { header, .actions, .filters, footer, .ask-fab, .ask-panel, .calc-fab, .calc-panel, .acct-pop { display: none; } .hint, .solution { display: block !important; } }
 </style>
 </head>
@@ -340,6 +371,7 @@ figure.dg figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
     <a href="#study">Study lists</a>
     <a href="#cards">Flashcards</a>
     <a href="#formulas">Formulas</a>
+    <a href="#mock">Mock exam</a>
   </nav>
 </header>
 <main id="main" tabindex="-1"></main>
@@ -352,6 +384,7 @@ figure.dg figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
 <script src="chapters/ch8.js?v=3"></script>
 <script src="chapters/ch9.js?v=3"></script>
 <script src="app.js?v=3"></script>
+<script src="mock.js?v=1"></script>
 <script src="ask.js?v=3"></script>
 <script src="calc.js?v=3"></script>
 <script>
