@@ -284,6 +284,44 @@ main { padding-bottom: 88px; }
 body.calc-open main { padding-bottom: 440px; }
 @media (min-width: 720px) { .calc-panel { left: auto; right: 16px; bottom: 16px; width: 320px; border-radius: 16px; } .calc-head { cursor: move; } body.calc-open main { padding-bottom: 88px; } }
 
+/* Material chapters */
+.chapter { max-width: 72ch; }
+.chapter .ch-intro { color: var(--muted); font-size: 1.02rem; }
+.toc { list-style: none; padding: 0; margin: 0 0 18px; display: flex; flex-wrap: wrap; gap: 6px; }
+.toc button { font: inherit; font-size: 13px; padding: 5px 11px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+.ch-sec { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 16px; margin: 0 0 16px; scroll-margin-top: 110px; }
+.ch-sec h2 { font-size: 1.25rem; margin: 0 0 10px; }
+.ch-sec h3 { font-size: 1.02rem; margin: 18px 0 6px; }
+.ch-sec p { margin: 8px 0; }
+.ch-sec ul, .ch-sec ol { padding-left: 22px; margin: 8px 0; } .ch-sec li { margin: 4px 0; }
+.kbox, .worked, .butler, .selfcheck { border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
+.kbox { border-left: 4px solid var(--accent); background: var(--surface-2); }
+.worked { background: var(--surface-2); border: 1px solid var(--border); }
+.butler { background: var(--warn-bg); color: var(--text); border-left: 4px solid var(--warn); }
+.selfcheck { border: 1px dashed var(--border); }
+.kbox > .lbl, .worked > .lbl, .butler > .lbl, .selfcheck > .lbl { display: block; font-size: 12px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.butler > .lbl { color: var(--warn); } .kbox > .lbl { color: var(--accent); }
+.worked ol { margin: 6px 0; }
+.selfcheck details summary { cursor: pointer; color: var(--accent); font-weight: 600; margin-top: 6px; }
+.ch-links { font-size: 14px; color: var(--muted); margin-top: 12px; }
+figure.dg { margin: 14px auto; text-align: center; }
+figure.dg svg { width: 100%; max-width: 420px; height: auto; display: block; margin: 0 auto; overflow: visible; }
+figure.dg figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.dg text { fill: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 13px; }
+.dg text.sm { font-size: 11px; } .dg text.lg { font-size: 16px; font-weight: 600; } .dg text.mu { fill: var(--muted); }
+.dg text.ac { fill: var(--accent); } .dg text.gd { fill: var(--good); } .dg text.bd { fill: var(--bad); } .dg text.wn { fill: var(--warn); }
+.dg .ln { stroke: var(--text); fill: none; stroke-width: 1.6; } .dg .thin { stroke: var(--muted); fill: none; stroke-width: 1; }
+.dg .dash { stroke: var(--muted); fill: none; stroke-width: 1.2; stroke-dasharray: 4 3; }
+.dg .s-ac { stroke: var(--accent); fill: none; stroke-width: 2; } .dg .s-gd { stroke: var(--good); fill: none; stroke-width: 2; }
+.dg .s-bd { stroke: var(--bad); fill: none; stroke-width: 2; } .dg .s-wn { stroke: var(--warn); fill: none; stroke-width: 2; }
+.dg .f-ac { fill: var(--accent); fill-opacity: .18; stroke: var(--accent); stroke-width: 1.2; }
+.dg .f-gd { fill: var(--good); fill-opacity: .18; stroke: var(--good); stroke-width: 1.2; }
+.dg .f-bd { fill: var(--bad); fill-opacity: .18; stroke: var(--bad); stroke-width: 1.2; }
+.dg .f-wn { fill: var(--warn); fill-opacity: .2; stroke: var(--warn); stroke-width: 1.2; }
+.dg .f-mu { fill: var(--surface-2); stroke: var(--border); stroke-width: 1; }
+.dg .dot { fill: var(--text); stroke: none; } .dg .solid { fill: var(--text); stroke: none; }
+.dg .ah { fill: var(--text); } .dg .ah-ac { fill: var(--accent); }
+
 @media print { header, .actions, .filters, footer, .ask-fab, .ask-panel, .calc-fab, .calc-panel, .acct-pop { display: none; } .hint, .solution { display: block !important; } }
 </style>
 </head>
@@ -306,11 +344,16 @@ body.calc-open main { padding-bottom: 440px; }
 </header>
 <main id="main" tabindex="-1"></main>
 <footer>Progress is saved only in this browser. Check every value against your notes and Dr. Butler's equation sheet. <a href="privacy.html">Privacy</a></footer>
-<script src="config.js?v=2"></script>
-<script src="data.js?v=2"></script>
-<script src="app.js?v=2"></script>
-<script src="ask.js?v=2"></script>
-<script src="calc.js?v=2"></script>
+<script src="config.js?v=3"></script>
+<script>window.CHAPTERS = [];</script>
+<script src="data.js?v=3"></script>
+<script src="chapters/ch6.js?v=3"></script>
+<script src="chapters/ch7.js?v=3"></script>
+<script src="chapters/ch8.js?v=3"></script>
+<script src="chapters/ch9.js?v=3"></script>
+<script src="app.js?v=3"></script>
+<script src="ask.js?v=3"></script>
+<script src="calc.js?v=3"></script>
 <script>
 (function () {
   var root = document.documentElement, btn = document.getElementById("theme");

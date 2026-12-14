@@ -893,16 +893,56 @@ function route() {
   window.scrollTo(0, 0);
 }
 
-/* From class */
+/* Material: full chapters, class notes and exam facts */
+function RH(html) { /* R() on text, leaving inline SVG untouched */
+  return String(html || "").split(/(<svg[\s\S]*?<\/svg>)/).map(part => part.startsWith("<svg") ? part : R(part)).join("");
+}
 VIEWS.review = main => {
+  const chs = (window.CHAPTERS || []).slice().sort((a, b) => a.order - b.order);
+  const sub = location.hash.split("/")[1] || (chs[0] ? chs[0].id : "class");
   main.appendChild(el("h1", {}, "Material"));
-  const facts = el("section", { class: "card" }, "<h2>What's on Exam 3</h2>");
-  const dl = el("dl", { class: "facts" });
-  EXAM.facts.forEach(([k, v]) => { dl.appendChild(el("dt", {}, k)); dl.appendChild(el("dd", {}, R(v))); });
-  facts.appendChild(dl);
-  facts.appendChild(el("p", { class: "muted small" }, R(EXAM.factsSource)));
-  main.appendChild(facts);
-  main.appendChild(el("h2", {}, "Class by class"));
+  const tabs = el("div", { class: "filters" });
+  chs.forEach(c => tabs.appendChild(el("a", { class: "chip" + (sub === c.id ? " on" : ""), href: "#review/" + c.id }, `${c.ch} <small>${c.short}</small>`)));
+  tabs.appendChild(el("a", { class: "chip" + (sub === "class" ? " on" : ""), href: "#review/class" }, "From class"));
+  tabs.appendChild(el("a", { class: "chip" + (sub === "exam" ? " on" : ""), href: "#review/exam" }, "Exam facts"));
+  main.appendChild(tabs);
+  const c = chs.find(x => x.id === sub);
+  if (c) {
+    const art = el("article", { class: "chapter" });
+    art.appendChild(el("h2", { class: "ch-title" }, `${c.ch}: ${R(c.title)}`));
+    if (c.intro) art.appendChild(el("p", { class: "ch-intro" }, RH(c.intro)));
+    const toc = el("ul", { class: "toc", "aria-label": "Sections" });
+    c.sections.forEach((s, i) => {
+      const li = el("li");
+      li.appendChild(el("button", { type: "button", onclick: () => { const t = document.getElementById("sec-" + c.id + "-" + i); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); } }, R(s.title)));
+      toc.appendChild(li);
+    });
+    art.appendChild(toc);
+    c.sections.forEach((s, i) => {
+      const sec = el("section", { class: "ch-sec", id: "sec-" + c.id + "-" + i });
+      sec.innerHTML = `<h2>${R(s.title)}</h2>` + RH(s.html);
+      if (s.practice || s.drills) {
+        const links = [];
+        if (s.practice) links.push(`Practice: <a href="#practice/${c.ch.replace(" ", "")}">${s.practice}</a>`);
+        (s.drills || []).forEach(d => { if (DRILLS[d]) links.push(`Drill: <a href="#drills/${d}">${DRILLS[d].name}</a>`); });
+        sec.appendChild(el("p", { class: "ch-links" }, links.join(" · ")));
+      }
+      art.appendChild(sec);
+    });
+    const i = chs.indexOf(c), nx = chs[i + 1];
+    if (nx) art.appendChild(el("a", { class: "btn", href: "#review/" + nx.id }, `Next: ${nx.ch} ${R(nx.short)}`));
+    main.appendChild(art);
+    return;
+  }
+  if (sub === "exam") {
+    const facts = el("section", { class: "card" }, "<h2>What's on Exam 3</h2>");
+    const dl = el("dl", { class: "facts" });
+    EXAM.facts.forEach(([k, v]) => { dl.appendChild(el("dt", {}, k)); dl.appendChild(el("dd", {}, R(v))); });
+    facts.appendChild(dl);
+    facts.appendChild(el("p", { class: "muted small" }, R(EXAM.factsSource)));
+    main.appendChild(facts);
+    return;
+  }
   main.appendChild(el("p", { class: "lead" }, R(CLASS_NOTES.summary)));
   const list = el("div", { class: "review" });
   CLASS_NOTES.rows.forEach(r => {
@@ -912,7 +952,6 @@ VIEWS.review = main => {
       <p><span class="tag good">Worked in class</span> ${R(r.ex)}</p>`));
   });
   main.appendChild(list);
-  main.appendChild(el("a", { class: "btn", href: "#practice" }, "Go to the practice problems"));
 };
 
 /* Study lists */
