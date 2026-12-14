@@ -2,7 +2,7 @@
   "name": "chem-exam-2-ask",
   "private": true,
   "type": "module",
-  "description": "Checks a Google sign-in and passes study questions to Claude for the Chem Exam 2 site.",
+  "description": "Checks a Google sign-in and passes study questions to Claude for the Chem Exam 2 and Exam 3 sites.",
   "scripts": {
     "deploy": "wrangler deploy"
   },

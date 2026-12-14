@@ -11,6 +11,8 @@ An interactive study site for CHM 10100 Exam 2 (Ch 3 solutions, Ch 4, Ch 5 and C
 - **Flashcards** and a **formula sheet**
 - **Ask Claude** (optional): sign in with Google and ask Claude about any topic or practice problem. It stays hidden until it's set up; see [SETUP.md](SETUP.md).
 
+**Exam 3** (Ch 6 periodic trends, Ch 7 bonding and shapes, Ch 8 hybridization, Ch 9 gases) lives in [`exam-3/`](exam-3/), published at `/exam-3/`. It uses the same Ask Claude server; it sends `site: "exam3"` so its progress and tutor notes stay separate.
+
 Plain HTML, CSS and JavaScript with no build step. Progress is saved in the browser's local storage.
 
 The `worker/` folder is the small Cloudflare Worker behind Ask Claude. It checks the Google sign-in and keeps the Anthropic API key out of the public site.

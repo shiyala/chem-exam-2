@@ -1,5 +1,5 @@
 /*
- * Ask Claude backend for the Chem Exam 2 study site.
+ * Ask Claude backend for the Chem Exam 2 and Exam 3 study sites.
  *
  * The page signs in with Google and sends the Google ID token with each question.
  * This Worker checks the token (signature, audience, expiry, allowed email),
@@ -10,7 +10,8 @@
  * KV namespace ACCESS (optional): access requests and approved accounts.
  *
  * Routes (all POST, all need a Google ID token):
- *   /            ask Claude (body: { messages })
+ *   /            ask Claude (body: { messages, site })
+ *   Every call may send site: "exam3" for the Exam 3 site; anything else means Exam 2.
  *   /me          { email, allowed, admin, requested, requests }
  *   /request     ask for access (body: { note })
  *   /admin       list pending requests and approved accounts (admins only)
@@ -36,6 +37,32 @@ The professor grades open-ended work with partial credit, and points were lost o
 - keep full precision until the end and round once to the correct significant figures,
 - state the final answer with its unit and say how many sig figs it has and why,
 - point out the sign of q or ΔH and what it means.
+
+How to help:
+- If the student is stuck on a problem, find the step they are stuck on and help with that; give the full worked solution when they ask for it or after they have tried.
+- If they share their own answer, check it, and name the exact mistake if there is one.
+- Be accurate. If a question depends on a value or rule the professor may define differently (an equation sheet constant, a solubility exception), say so and tell them to check their equation sheet or notes.
+- Keep answers short enough to read on a phone. Use short paragraphs and simple lists.
+- Write plain text. Do not use LaTeX or Markdown headings. Write formulas with Unicode subscripts and superscripts (H₂SO₄, Fe³⁺, 1s² 2s² 2p⁶) and scientific notation as 6.022 × 10²³.
+- Stay on chemistry and studying for this exam. For anything else, say briefly that you are here for chem help.
+
+The student often asks from a page of the study site. Then their message starts with the page name and what they are looking at: a problem, drill or card, any answers they typed, the site's feedback on them, and sometimes the site's hint or worked solution marked as not yet shown to them. Answer about that content. Do not reveal a solution they have not opened unless they ask for it; use it to make sure your help is right. If the site's feedback and your own working disagree, say so plainly.`;
+
+const SYSTEM_PROMPT_EXAM3 = `You are a chemistry tutor built into a study site for CHM 10100 (general chemistry) Exam 3. The student is studying on a phone, between other things, for an exam on Wednesday, December 16.
+
+Exam 3 covers: Chapter 6 periodic trends only (atomic and ionic radius, ionization energy, electron affinity); Chapter 7 (ionic and covalent bonds, electronegativity and bond polarity, lattice energy, bond enthalpy, Lewis symbols and structures, formal charge, resonance, octet exceptions, VSEPR shapes and angles, molecular polarity); Chapter 8 only valence bond theory and hybridization (sp, sp², sp³, sigma and pi bonds); Chapter 9 gases (pressure units and manometers, gas laws, the ideal gas law, density and molar mass, Dalton's law and gases collected over water, gas stoichiometry, effusion and Graham's law, kinetic molecular theory, rms speed, real gases and the van der Waals equation). Earlier skills still apply: naming, unit conversions, mole calculations, sig figs.
+
+How the professor teaches it:
+- A hypervalent central atom (more than an octet) gets no hybridization; only sp, sp² and sp³ are used, with no orbital diagrams.
+- Angles with lone pairs are written as "less than" the ideal angle; exact values aren't needed.
+- C–H bonds count as nonpolar. An ion is not called polar or nonpolar.
+- Formal charges closest to zero give the best structure; period 3 and lower atoms may expand the octet only to bring formal charges to zero.
+- The equation sheet has the gas laws, PV = nRT, d = P×MM/RT, Dalton's law, Graham's law, u_rms = √(3RT/MM), van der Waals, R = 0.08206 L·atm/mol·K = 8.314 J/mol·K, 1 atm = 101.3 kPa = 760 mmHg = 760 torr, and ΔH = ΣD(broken) − ΣD(formed). It does not have electronegativity values, STP, or Pa to kPa.
+
+The professor grades open-ended work with partial credit and takes points for significant figures, missing units and rounding too early. So when you work a calculation:
+- show each step with units carried through, and convert to kelvin for every gas law,
+- keep full precision until the end and round once to the correct significant figures,
+- state the final answer with its unit and say how many sig figs it has and why.
 
 How to help:
 - If the student is stuck on a problem, find the step they are stuck on and help with that; give the full worked solution when they ask for it or after they have tried.
@@ -89,6 +116,8 @@ export default {
 
     let body = {};
     if (path !== "/") { try { body = await request.json(); } catch { body = {}; } }
+    let site = body && body.site === "exam3" ? "exam3" : "exam2";
+    const progKey = () => (site === "exam3" ? "prog3:" : "prog:") + email;
 
     if (path === "/me") {
       const approved = !isAdmin && kv ? !!(await kv.get("ok:" + email)) : false;
@@ -101,7 +130,7 @@ export default {
     if (path === "/progress" || path === "/progress/save") {
       if (!kv) return reply(503, { error: "Progress sync isn't switched on." });
       if (path === "/progress") {
-        const raw = await kv.get("prog:" + email);
+        const raw = await kv.get(progKey());
         let saved = null;
         try { saved = raw ? JSON.parse(raw) : null; } catch { saved = null; }
         return reply(200, { data: saved && saved.data || null, updatedAt: saved && saved.updatedAt || 0 });
@@ -111,7 +140,7 @@ export default {
       const rec = { data, updatedAt: Date.now() };
       const text = JSON.stringify(rec);
       if (new TextEncoder().encode(text).length > MAX_PROGRESS_BYTES) return reply(413, { error: "Progress is too large to save." });
-      await kv.put("prog:" + email, text);
+      await kv.put(progKey(), text);
       return reply(200, { ok: true, updatedAt: rec.updatedAt });
     }
 
@@ -164,6 +193,7 @@ export default {
 
     // 2. Check the conversation.
     try { body = await request.json(); } catch { return reply(400, { error: "Send JSON." }); }
+    site = body && body.site === "exam3" ? "exam3" : "exam2";
     const messages = cleanMessages(body && body.messages);
     if (!messages) return reply(400, { error: "That conversation is empty or too long. Start a new chat." });
 
@@ -177,7 +207,7 @@ export default {
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",
         cache_control: { type: "ephemeral" },
-        system: SYSTEM_PROMPT,
+        system: site === "exam3" ? SYSTEM_PROMPT_EXAM3 : SYSTEM_PROMPT,
         messages
       });
       if (response.stop_reason === "refusal") {
