@@ -78,8 +78,20 @@ let certCache = { keys: null, expires: 0 };
 
 export default {
   async fetch(request, env) {
+    // chem101.app/exam-3 shows the Exam 3 study site from GitHub Pages; the rest of chem101.app is untouched.
+    const url = new URL(request.url);
+    if (url.hostname === "chem101.app" && (url.pathname === "/exam-3" || url.pathname.startsWith("/exam-3/"))) {
+      if (url.pathname === "/exam-3") return Response.redirect("https://chem101.app/exam-3/" + url.search, 301);
+      if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
+      const upstream = await fetch("https://shiyala.github.io/chem-exam-2" + url.pathname + url.search, { method: request.method, redirect: "follow" });
+      const headers = new Headers(upstream.headers);
+      headers.delete("set-cookie");
+      return new Response(upstream.body, { status: upstream.status, headers });
+    }
+
     const origin = request.headers.get("Origin") || "";
-    const allowedOrigin = (env.ALLOWED_ORIGIN || "").trim();
+    const allowedList = (env.ALLOWED_ORIGIN || "").split(",").map(s => s.trim()).filter(Boolean);
+    const allowedOrigin = allowedList.includes(origin) ? origin : (allowedList[0] || "");
     const cors = {
       "Access-Control-Allow-Origin": allowedOrigin,
       "Access-Control-Allow-Methods": "POST, OPTIONS",

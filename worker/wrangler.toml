@@ -6,12 +6,18 @@ name = "chem-exam-2-ask"
 main = "src/index.js"
 compatibility_date = "2026-10-01"
 compatibility_flags = ["nodejs_compat"]
+# Keep the workers.dev address the sites call, alongside the route below.
+workers_dev = true
+# chem101.app/exam-3 serves the Exam 3 site (see the top of src/index.js).
+routes = [
+  { pattern = "chem101.app/exam-3*", zone_name = "chem101.app" }
+]
 # Keep variables added in the dashboard when this file is redeployed.
 keep_vars = true
 
 [vars]
-# The site allowed to call this Worker.
-ALLOWED_ORIGIN = "https://shiyala.github.io"
+# The sites allowed to call this Worker, comma-separated.
+ALLOWED_ORIGIN = "https://shiyala.github.io,https://chem101.app"
 # The OAuth client ID from Google Cloud (public, safe to commit).
 GOOGLE_CLIENT_ID = "782562035216-k9locj4v844dhgsldkjjt4nv2jo7qm04.apps.googleusercontent.com"
 # Claude model and limits.
