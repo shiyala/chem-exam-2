@@ -32,10 +32,12 @@ function config(c) {
 function R(t) {
   if (t == null) return "";
   let s = String(t);
+  const eq = window.eqStash ? eqStash(s) : { s, bag: [] };
+  s = eq.s;
   s = s.replace(/\[\[(.+?)\]\](?!\])/g, (m, c) => config(c));
   s = s.replace(/\{([^{}]+)\}/g, (m, f) => chem(f));
   s = s.replace(/(\d|n|\))\^([−\-+]?\d+)/g, (m, b, e) => b + "<sup>" + e.replace("-", "−") + "</sup>");
-  return s;
+  return window.eqPut ? eqPut(s, eq.bag) : s;
 }
 const $ = (sel, root = document) => root.querySelector(sel);
 const el = (tag, attrs = {}, html) => {

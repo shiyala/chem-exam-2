@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chem Exam 3 Prep</title>
 <meta name="description" content="Interactive review for CHM 10100 Exam 3: periodic trends, bonding, molecular shapes, hybridization and gases.">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚗️</text></svg>">
 <style>
 :root {
@@ -281,6 +282,10 @@ main { padding-bottom: 88px; }
 .chip-pick.on.good { background: var(--good); border-color: var(--good); color: var(--bg); }
 .chip-pick.on.bad { background: var(--bad); border-color: var(--bad); color: var(--bg); }
 .check input.calc-filled { outline: 3px solid var(--good); outline-offset: 1px; }
+.eq .katex { font-size: 1.08em; }
+.eq .katex-display { margin: 0; }
+p[style*="text-align:center"] .eq .katex { font-size: 1.2em; }
+.sol-table .eq, .solution .eq, .hint .eq, .mock-ans .eq, .mock-key .eq { display: inline-block; margin: 2px 0; }
 .mat-links { font-size: .9rem; margin: 8px 0 0; color: var(--muted); line-height: 1.7; }
 .mat-links a { color: var(--accent); font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; }
 .mat-lab { margin-right: 4px; }
@@ -388,6 +393,8 @@ figure.dg figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
 </header>
 <main id="main" tabindex="-1"></main>
 <footer>Progress is saved only in this browser. Check every value against your notes and Dr. Butler's equation sheet. <a href="privacy.html">Privacy</a></footer>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="eq.js?v=1"></script>
 <script src="config.js?v=3"></script>
 <script>window.CHAPTERS = [];</script>
 <script src="data.js?v=3"></script>
@@ -395,7 +402,7 @@ figure.dg figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
 <script src="chapters/ch7.js?v=3"></script>
 <script src="chapters/ch8.js?v=3"></script>
 <script src="chapters/ch9.js?v=3"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 <script src="mock.js?v=2"></script>
 <script src="today.js?v=1"></script>
 <script src="links.js?v=1"></script>
