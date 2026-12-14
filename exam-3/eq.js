@@ -43,6 +43,12 @@
     ["u_rms = √(3RT/M)", URMS],
     ["√(3RT/M)", t`\sqrt{\dfrac{3RT}{M}}`],
     ["χ<sub>A</sub> = n<sub>A</sub> / n<sub>total</sub>", t`\chi_A = \dfrac{n_A}{n_{\text{total}}}`],
+    ["P<sub>total</sub> = ΣP<sub>i</sub>", t`P_{\text{total}} = \sum P_i`],
+    ["P<sub>A</sub> = χ<sub>A</sub>P<sub>total</sub>", t`P_A = \chi_A P_{\text{total}}`],
+    ["P<sub>A</sub> = χ<sub>A</sub> × P<sub>total</sub>", t`P_A = \chi_A \times P_{\text{total}}`],
+    ["P<sub>total</sub> = P<sub>A</sub> + P<sub>B</sub> + P<sub>C</sub> + …", t`P_{\text{total}} = P_A + P_B + P_C + \cdots`],
+    ["P<sub>gas</sub> = P<sub>total</sub> − P<sub>water</sub>", t`P_{\text{gas}} = P_{\text{total}} - P_{\text{water}}`],
+    ["PV/nRT", t`\dfrac{PV}{nRT}`],
     ["ΔH = ΣD(bonds broken) − ΣD(bonds formed)", t`\Delta H = \sum D_{\text{bonds broken}} - \sum D_{\text{bonds formed}}`]
   ].sort((a, b) => b[0].length - a[0].length);
 
