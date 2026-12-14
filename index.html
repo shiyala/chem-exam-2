@@ -281,10 +281,12 @@ main { padding-bottom: 88px; }
 .chip-pick.on.good { background: var(--good); border-color: var(--good); color: var(--bg); }
 .chip-pick.on.bad { background: var(--bad); border-color: var(--bad); color: var(--bg); }
 .check input.calc-filled { outline: 3px solid var(--good); outline-offset: 1px; }
+.calc-in { flex: none; width: 34px; height: 34px; padding: 0; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); display: grid; place-items: center; cursor: pointer; }
+.calc-key.k { background: var(--surface-2); color: var(--accent); font-size: 13px; }
 body.calc-open main { padding-bottom: 440px; }
 @media (min-width: 720px) { .calc-panel { left: auto; right: 16px; bottom: 16px; width: 320px; border-radius: 16px; } .calc-head { cursor: move; } body.calc-open main { padding-bottom: 88px; } }
 
-@media print { header, .actions, .filters, footer, .ask-fab, .ask-panel, .calc-fab, .calc-panel, .acct-pop { display: none; } .hint, .solution { display: block !important; } }
+@media print { header, .actions, .filters, footer, .ask-fab, .ask-panel, .calc-fab, .calc-panel, .calc-in, .acct-pop { display: none; } .hint, .solution { display: block !important; } }
 </style>
 </head>
 <body>
@@ -315,7 +317,7 @@ body.calc-open main { padding-bottom: 440px; }
 <script src="app.js?v=35"></script>
 <script src="levels.js?v=35"></script>
 <script src="ask.js?v=35"></script>
-<script src="calc.js?v=35"></script>
+<script src="calc.js?v=36"></script>
 <script>
 (function () {
   var root = document.documentElement, btn = document.getElementById("theme");

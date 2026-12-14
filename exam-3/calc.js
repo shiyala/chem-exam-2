@@ -1,9 +1,9 @@
-/* Floating scientific calculator for Practice, Drills and the Mock exam.
+/* Floating scientific calculator, on every tab. Stays closed until the round button
+   or the small calculator button beside a number box is pressed.
    Uses app.js's evalExpr (same maths the answer boxes accept). */
 (function () {
   if (typeof evalExpr !== "function") return;
-  const PAGES = ["#practice", "#drills", "#mock"];
-  const onPage = () => { const h = location.hash || ""; return PAGES.some(p => h === p || h.startsWith(p + "/")); };
+  const onPage = () => true;
   const mk = (tag, attrs, html) => { const n = document.createElement(tag); for (const k in attrs || {}) n.setAttribute(k, attrs[k]); if (html != null) n.innerHTML = html; return n; };
 
   const SUPS = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻" };
@@ -70,8 +70,9 @@
     ["4"], ["5"], ["6"], ["−", () => insert("−"), "op"], ["AC", () => { expr.value = ""; justEvaluated = false; out.innerHTML = "&nbsp;"; out.classList.remove("err"); }, "ctl"],
     ["1"], ["2"], ["3"], ["+", () => insert("+"), "op"], ["Ans", () => insert("Ans"), "ctl"],
     ["0"], ["."], ["EE", () => insert("E"), "fn"], ["(−)", () => insert("−"), "fn"], ["=", equals, "eq"],
+    ["R atm", () => insert("0.08206"), "k"], ["R J", () => insert("8.314"), "k"], ["Nₐ", () => insert("6.022E23"), "k"], ["π", () => insert("pi"), "k"], ["+273", () => insert("+273.15"), "k"],
   ];
-  const labels = { "√": "square root", "x²": "squared", "xʸ": "to the power", "10ˣ": "ten to the power", "eˣ": "e to the power", "⌫": "delete", "AC": "clear", "EE": "times ten to the power (E)", "(−)": "negative", "−": "minus", "×": "times", "÷": "divided by" };
+  const labels = { "√": "square root", "x²": "squared", "xʸ": "to the power", "10ˣ": "ten to the power", "eˣ": "e to the power", "⌫": "delete", "AC": "clear", "EE": "times ten to the power (E)", "(−)": "negative", "R atm": "gas constant 0.08206 L atm per mol K", "R J": "gas constant 8.314 J per mol K", "Nₐ": "Avogadro number 6.022 times 10 to the 23", "π": "pi", "+273": "plus 273.15, Celsius to kelvin", "−": "minus", "×": "times", "÷": "divided by" };
   K.forEach(([lab, fn, cls]) => {
     const b = mk("button", { class: "calc-key" + (cls ? " " + cls : ""), type: "button", "aria-label": labels[lab] || lab }, lab);
     b.addEventListener("pointerdown", e => e.preventDefault());
@@ -113,6 +114,7 @@
     return boxes.find(b => !b.value.trim()) || boxes[0] || null;
   }
   function refreshUse() {
+    useBtn.hidden = !document.querySelector("#main " + BOX);
     const t = hasResult ? pickTarget() : null;
     useBtn.disabled = !t;
     const lab = t && t.closest(".check")?.querySelector(".check-label");
@@ -129,6 +131,21 @@
     if (!expr.hasAttribute("inputmode")) { filling = true; t.focus(); filling = false; }
     refreshUse();
   });
+
+  /* A small calculator button beside every number box: opens the calculator aimed at that box. */
+  const ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M7 2h10a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zm0 2a1 1 0 0 0-1 1v3h12V5a1 1 0 0 0-1-1H7zm-1 6v9a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-9H6zm2 2h2v2H8v-2zm3 0h2v2h-2v-2zm3 0h2v2h-2v-2zm-6 4h2v2H8v-2zm3 0h2v2h-2v-2zm3 0h2v2h-2v-2z"/></svg>';
+  function addOpeners(root) {
+    if (!root) return;
+    root.querySelectorAll(".check input.num").forEach(inp => {
+      if (inp.__calcBtn) return;
+      const b = mk("button", { class: "calc-in", type: "button", "aria-label": "Open calculator for this box", title: "Calculator" }, ICON);
+      b.addEventListener("pointerdown", e => e.preventDefault());
+      b.addEventListener("click", () => { target = inp; lastCard = inp.closest(CARD) || lastCard; show(); });
+      inp.__calcBtn = b;
+      inp.after(b);
+    });
+  }
+  if (main && window.MutationObserver) new MutationObserver(() => addOpeners(main)).observe(main, { childList: true, subtree: true });
 
   /* Drag by the header on wide screens. */
   let drag = null;
@@ -152,13 +169,14 @@
     const here = onPage();
     if (!here) { panel.hidden = true; document.body.classList.remove("calc-open"); }
     fab.hidden = !here || !panel.hidden;
-    fab.classList.toggle("solo", (location.hash || "").startsWith("#mock"));
-    target = null; lastCard = null; refreshUse();
+    const h = location.hash || "";
+    fab.classList.toggle("solo", h.startsWith("#mock") || h.startsWith("#ask"));
+    target = null; lastCard = null; addOpeners(main); refreshUse();
   }
   fab.addEventListener("click", show);
   close.addEventListener("click", hide);
   document.body.append(fab, panel);
   window.addEventListener("hashchange", sync);
   sync();
-  window.__calc = { pickTarget, show, hide, insert, equals, expr, out, useBtn, fab, panel };
+  window.__calc = { addOpeners, pickTarget, show, hide, insert, equals, expr, out, useBtn, fab, panel };
 })();
