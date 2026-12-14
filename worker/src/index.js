@@ -8,6 +8,9 @@
  * Settings (see wrangler.toml): ALLOWED_ORIGIN, GOOGLE_CLIENT_ID, MODEL, MAX_TOKENS.
  * Secrets (Cloudflare dashboard): ANTHROPIC_API_KEY, ALLOWED_EMAILS (the admins).
  * KV namespace ACCESS (optional): access requests and approved accounts.
+ * Email (optional): with the send_email binding NOTIFY and the variable NOTIFY_FROM (an address on a
+ * domain with Cloudflare Email Routing), each new access request is emailed to the admins in
+ * ALLOWED_EMAILS. Each admin address has to be a verified destination in Email Routing.
  *
  * Routes (all POST, all need a Google ID token):
  *   /            ask Claude (body: { messages, site })
@@ -20,6 +23,7 @@
  *   /progress/save  { data } save it (any signed-in account; up to 50 KB)
  */
 import Anthropic from "@anthropic-ai/sdk";
+import { EmailMessage } from "cloudflare:email";
 
 const GOOGLE_CERTS_URL = "https://www.googleapis.com/oauth2/v3/certs";
 const GOOGLE_ISSUERS = new Set(["accounts.google.com", "https://accounts.google.com"]);
@@ -77,7 +81,7 @@ The student often asks from a page of the study site. Then their message starts 
 let certCache = { keys: null, expires: 0 };
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     // chem101.app/exam-3 shows the Exam 3 study site from GitHub Pages; the rest of chem101.app is untouched.
     const url = new URL(request.url);
     if (url.hostname === "chem101.app" && (url.pathname === "/exam-3" || url.pathname.startsWith("/exam-3/"))) {
@@ -167,6 +171,10 @@ export default {
       const rec = { email, name: String(claims.name || "").slice(0, 80), note, at: new Date().toISOString() };
       while (new TextEncoder().encode(JSON.stringify(rec)).length > 1000) rec.note = rec.note.slice(0, -10);
       await kv.put("req:" + email, JSON.stringify(rec), { metadata: rec });
+      if (env.NOTIFY && env.NOTIFY_FROM) {
+        const sent = notifyAdmins(env, admins, rec, site).catch(e => console.log("notify failed: " + (e && e.message)));
+        if (ctx && ctx.waitUntil) ctx.waitUntil(sent); else await sent;
+      }
       return reply(200, { ok: true, requested: true });
     }
 
@@ -320,3 +328,39 @@ export async function verifyGoogleToken(token, clientId, now = Date.now()) {
 }
 
 export const _test = { cleanMessages, setCerts: (keys) => { certCache = { keys, expires: Date.now() + 3600e3 }; } };
+
+/* ---------- email to the admins about a new access request ---------- */
+const b64 = str => { const bytes = new TextEncoder().encode(str); let bin = ""; for (const b of bytes) bin += String.fromCharCode(b); return btoa(bin); };
+const oneLine = str => String(str || "").replace(/[\r\n\t]+/g, " ").trim();
+async function notifyAdmins(env, admins, rec, site) {
+  const from = oneLine(env.NOTIFY_FROM);
+  const link = site === "exam3" ? "https://chem101.app/exam-3/#ask" : "https://shiyala.github.io/chem-exam-2/#ask";
+  const who = oneLine(rec.name) ? oneLine(rec.name) + " (" + rec.email + ")" : rec.email;
+  const subject = "Ask Claude access request: " + (oneLine(rec.name) || rec.email);
+  const text = [
+    who + " asked to use Ask Claude on your " + (site === "exam3" ? "Exam 3" : "Exam 2") + " study site.",
+    "",
+    rec.note ? "Their note: " + rec.note : "They left no note.",
+    "",
+    "To approve or deny, open Ask Claude while signed in and use Access requests:",
+    link,
+    "",
+    "Sent by the chem-exam-2-ask Worker."
+  ].join("\r\n");
+  for (const to of admins) {
+    const raw = [
+      "From: Chem study site <" + from + ">",
+      "To: <" + to + ">",
+      "Subject: =?UTF-8?B?" + b64(subject) + "?=",
+      "Message-ID: <" + crypto.randomUUID() + "@" + from.split("@")[1] + ">",
+      "Date: " + new Date().toUTCString(),
+      "MIME-Version: 1.0",
+      "Content-Type: text/plain; charset=UTF-8",
+      "Content-Transfer-Encoding: base64",
+      "",
+      b64(text).replace(/.{76}/g, "$&\r\n")
+    ].join("\r\n");
+    try { await env.NOTIFY.send(new EmailMessage(from, to, raw)); }
+    catch (e) { console.log("notify to " + to + " failed: " + (e && e.message)); }   // e.g. not a verified destination
+  }
+}
