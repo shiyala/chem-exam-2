@@ -883,8 +883,8 @@ function gradeNumber(check, raw, unitRaw) {
 /* ---------------- views ---------------- */
 const VIEWS = {};
 function route() {
-  const id = (location.hash || "#home").slice(1).split("/")[0];
-  const view = VIEWS[id] ? id : "home";
+  const id = (location.hash || "#practice").slice(1).split("/")[0];
+  const view = VIEWS[id] ? id : "practice";
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + view));
   const main = $("#main");
   main.innerHTML = "";
@@ -893,56 +893,16 @@ function route() {
   window.scrollTo(0, 0);
 }
 
-/* Home */
-VIEWS.home = main => {
-  const start = new Date(EXAM.start);
-  const card = el("section", { class: "hero" });
-  card.innerHTML = `<h1>${EXAM.title}</h1><p class="lead">${R(EXAM.lead)}</p><div id="countdown" class="countdown"></div>`;
-  main.appendChild(card);
-  const tick = () => {
-    const c = $("#countdown"); if (!c) return;
-    const ms = start - new Date();
-    if (ms <= 0) { c.textContent = new Date() < new Date(EXAM.end) ? "Exam in progress. You've got this." : "Exam done."; return; }
-    const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
-    c.innerHTML = `<b>${d}</b> days <b>${h}</b> hours <b>${m}</b> min to go`;
-  };
-  tick(); clearInterval(window.__cd); window.__cd = setInterval(tick, 30000);
-
-  const done = store.get("probs", {});
-  const got = Object.values(done).filter(x => x === "got").length;
-  const missed = Object.values(done).filter(x => x === "missed").length;
-  const studyDone = Object.values(store.get("study", {})).filter(Boolean).length;
-  const studyTotal = STUDY.reduce((a, c) => a + c.groups.reduce((x, g) => x + g.items.length, 0), 0);
-  const stats = el("section", { class: "stats" });
-  stats.innerHTML = `
-    <div class="stat"><span class="num">${got}/${PROBLEMS.length}</span><span>practice problems got</span></div>
-    <div class="stat"><span class="num">${missed}</span><span>marked to redo</span></div>
-    <div class="stat"><span class="num">${studyDone}/${studyTotal}</span><span>study items checked</span></div>
-    <div class="stat"><span class="num">${store.get("drillCorrect", 0)}</span><span>drill answers right</span></div>`;
-  main.appendChild(stats);
-
-  const facts = el("section", { class: "card" }, "<h2>Exam facts</h2>");
+/* From class */
+VIEWS.review = main => {
+  main.appendChild(el("h1", {}, "Material"));
+  const facts = el("section", { class: "card" }, "<h2>What's on Exam 3</h2>");
   const dl = el("dl", { class: "facts" });
   EXAM.facts.forEach(([k, v]) => { dl.appendChild(el("dt", {}, k)); dl.appendChild(el("dd", {}, R(v))); });
   facts.appendChild(dl);
-  facts.appendChild(el("p", { class: "muted small" }, EXAM.factsSource));
+  facts.appendChild(el("p", { class: "muted small" }, R(EXAM.factsSource)));
   main.appendChild(facts);
-
-  const plan = el("section", { class: "card" }, "<h2>Study plan</h2>");
-  const ol = el("ol", { class: "plan" });
-  EXAM.plan.forEach(([d, t]) => ol.appendChild(el("li", {}, `<b>${d}:</b> ${R(t)}`)));
-  plan.appendChild(ol);
-  main.appendChild(plan);
-
-  const go = el("section", { class: "grid" });
-  [["#review", "From class", "What Dr. Butler said and worked, class by class"], ["#practice", "Practice problems", PROBLEMS.length + " exam-style problems with an answer checker"], ["#drills", "Drills", "Endless random questions on your weak spots"], ["#mock", "Mock exam", "50-minute timed run"], ["#cards", "Flashcards", "Formulas and rules to memorize"], ["#study", "Study lists", "Checklists for every chapter"]]
-    .forEach(([h, t, s]) => go.appendChild(el("a", { class: "tile", href: h }, `<b>${t}</b><span>${s}</span>`)));
-  main.appendChild(go);
-};
-
-/* From class */
-VIEWS.review = main => {
-  main.appendChild(el("h1", {}, "From class"));
+  main.appendChild(el("h2", {}, "Class by class"));
   main.appendChild(el("p", { class: "lead" }, R(CLASS_NOTES.summary)));
   const list = el("div", { class: "review" });
   CLASS_NOTES.rows.forEach(r => {
@@ -953,21 +913,6 @@ VIEWS.review = main => {
   });
   main.appendChild(list);
   main.appendChild(el("a", { class: "btn", href: "#practice" }, "Go to the practice problems"));
-};
-
-/* Habits */
-VIEWS.habits = main => {
-  main.appendChild(el("h1", {}, "Habits checklist"));
-  main.appendChild(el("p", { class: "lead" }, "Run these on every answer, in practice and on Wednesday."));
-  const ul = el("ul", { class: "checklist" });
-  HABITS.forEach(([t, d], i) => {
-    const li = el("li");
-    const cb = el("input", { type: "checkbox", id: "h" + i });
-    const lab = el("label", { for: "h" + i }, `<b>${t}:</b> ${R(d)}`);
-    li.appendChild(cb); li.appendChild(lab); ul.appendChild(li);
-  });
-  main.appendChild(ul);
-  main.appendChild(el("p", { class: "muted" }, "These boxes reset each time on purpose: tick through them for each problem."));
 };
 
 /* Study lists */
@@ -1043,6 +988,7 @@ function problemCard(p, opts = {}) {
   card.__showSolution = () => { sol.hidden = false; };
   return card;
 }
+const ALL_PROBLEMS = PROBLEMS.concat(MOCK_PROBLEMS.map((p, i) => Object.assign({}, p, { num: PROBLEMS.length + 1 + i })));
 VIEWS.practice = main => {
   const sub = (location.hash.split("/")[1] || "all");
   main.appendChild(el("h1", {}, "Practice problems"));
@@ -1053,43 +999,9 @@ VIEWS.practice = main => {
     filters.appendChild(el("a", { class: "chip" + (sub === k ? " on" : ""), href: "#practice/" + k }, t));
   });
   main.appendChild(filters);
-  const list = PROBLEMS.filter(p => sub === "all" || (sub === "redo" ? status[p.n] === "missed" : p.ch.replace(" ", "") === sub));
+  const list = ALL_PROBLEMS.filter(p => sub === "all" || (sub === "redo" ? status[p.n] === "missed" : p.ch.replace(" ", "") === sub));
   if (!list.length) main.appendChild(el("p", { class: "muted" }, sub === "redo" ? "Nothing on the redo list. Mark problems with Redo later to collect them here." : "No problems here."));
   list.forEach(p => main.appendChild(problemCard(p)));
-};
-
-/* Mock exam */
-VIEWS.mock = main => {
-  main.appendChild(el("h1", {}, "Mock exam"));
-  main.appendChild(el("p", { class: "muted small" }, R("Constants: R = 0.08206 L·atm/mol·K = 8.314 J/mol·K; 1 atm = 760 torr = 760 mmHg = 101.325 kPa; T(K) = T(°C) + 273.15.")));
-  const bar = el("div", { class: "timer-bar" });
-  const timeEl = el("span", { class: "timer" }, "50:00");
-  const startBtn = el("button", { class: "btn", type: "button" }, "Start");
-  const finishBtn = el("button", { class: "btn ghost", type: "button" }, "Finish and see solutions");
-  bar.appendChild(timeEl); bar.appendChild(startBtn); bar.appendChild(finishBtn);
-  main.appendChild(bar);
-  const area = el("div", { class: "mock-area" });
-  main.appendChild(area);
-  const cards = MOCK_PROBLEMS.map(p => problemCard(p, { mock: true, noHint: true, noSolution: true }));
-  let left = 50 * 60, timer = null, started = false;
-  const fmt = s => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
-  const finish = () => {
-    clearInterval(timer); timer = null;
-    if (!started) { cards.forEach(c => area.appendChild(c)); started = true; }
-    let right = 0, total = 0;
-    cards.forEach(c => { if (c.__grade) c.__grade().forEach(ok => { total++; if (ok) right++; }); c.__showSolution(); });
-    timeEl.textContent = "Done · " + fmt(50 * 60 - left) + " used";
-    startBtn.disabled = true; finishBtn.disabled = true;
-    area.prepend(el("p", { class: "callout" }, `<b>${right} of ${total}</b> answer boxes right. Check your written work against each solution.`));
-  };
-  startBtn.addEventListener("click", () => {
-    if (!started) { cards.forEach(c => area.appendChild(c)); started = true; }
-    if (timer) { clearInterval(timer); timer = null; startBtn.textContent = "Resume"; return; }
-    startBtn.textContent = "Pause";
-    timer = setInterval(() => { left--; timeEl.textContent = fmt(left); timeEl.classList.toggle("low", left <= 300); if (left <= 0) finish(); }, 1000);
-  });
-  finishBtn.addEventListener("click", finish);
-  window.__stopMock = () => clearInterval(timer);
 };
 
 /* Flashcards */
