@@ -281,6 +281,15 @@ main { padding-bottom: 88px; }
 .chip-pick.on.good { background: var(--good); border-color: var(--good); color: var(--bg); }
 .chip-pick.on.bad { background: var(--bad); border-color: var(--bad); color: var(--bg); }
 .check input.calc-filled { outline: 3px solid var(--good); outline-offset: 1px; }
+.mat-links { font-size: .9rem; margin: 8px 0 0; color: var(--muted); line-height: 1.7; }
+.mat-links a { color: var(--accent); font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; }
+.mat-lab { margin-right: 4px; }
+.solution .mat-links { border-top: 1px solid var(--border); padding-top: 8px; margin-top: 10px; }
+.mat-key { font-size: .85em; color: var(--muted); margin-top: 2px; }
+.ch-sec, .card.problem, .mock-q { scroll-margin-top: 110px; }
+.ch-sec.mat-hit { outline: 3px solid var(--accent); outline-offset: 6px; border-radius: 6px; }
+.mat-return { outline: 3px solid var(--accent); outline-offset: 2px; }
+.mat-back { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 41; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
 .calc-in { flex: none; width: 34px; height: 34px; padding: 0; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); display: grid; place-items: center; cursor: pointer; }
 .calc-key.k { background: var(--surface-2); color: var(--accent); font-size: 13px; }
 body.calc-open main { padding-bottom: 440px; }
@@ -355,7 +364,7 @@ figure.dg figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
   .mock-key { display: block; break-before: page; page-break-before: always; font-size: 10pt; }
   .no-key .mock-key, .no-sheet .mock-sheet { display: none !important; }
 }
-@media print { header, .actions, .filters, footer, .ask-fab, .ask-panel, .calc-fab, .calc-panel, .calc-in, .acct-pop { display: none; } .hint, .solution { display: block !important; } }
+@media print { header, .actions, .filters, footer, .ask-fab, .ask-panel, .calc-fab, .calc-panel, .calc-in, .mat-links, .mat-back, .acct-pop { display: none; } .hint, .solution { display: block !important; } }
 </style>
 </head>
 <body>
@@ -386,9 +395,10 @@ figure.dg figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
 <script src="chapters/ch7.js?v=3"></script>
 <script src="chapters/ch8.js?v=3"></script>
 <script src="chapters/ch9.js?v=3"></script>
-<script src="app.js?v=3"></script>
-<script src="mock.js?v=1"></script>
+<script src="app.js?v=4"></script>
+<script src="mock.js?v=2"></script>
 <script src="today.js?v=1"></script>
+<script src="links.js?v=1"></script>
 <script src="ask.js?v=3"></script>
 <script src="calc.js?v=4"></script>
 <script>

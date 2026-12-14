@@ -899,7 +899,8 @@ function RH(html) { /* R() on text, leaving inline SVG untouched */
 }
 VIEWS.review = main => {
   const chs = (window.CHAPTERS || []).slice().sort((a, b) => a.order - b.order);
-  const sub = location.hash.split("/")[1] || (chs[0] ? chs[0].id : "class");
+  const parts = location.hash.split("/");
+  const sub = parts[1] || (chs[0] ? chs[0].id : "class");
   main.appendChild(el("h1", {}, "Material"));
   const tabs = el("div", { class: "filters" });
   chs.forEach(c => tabs.appendChild(el("a", { class: "chip" + (sub === c.id ? " on" : ""), href: "#review/" + c.id }, `${c.ch} <small>${c.short}</small>`)));
@@ -932,6 +933,17 @@ VIEWS.review = main => {
     const i = chs.indexOf(c), nx = chs[i + 1];
     if (nx) art.appendChild(el("a", { class: "btn", href: "#review/" + nx.id }, `Next: ${nx.ch} ${R(nx.short)}`));
     main.appendChild(art);
+    const back = window.__matBack && __matBack();
+    if (parts[2] != null && back) {
+      const b = el("button", { class: "btn small mat-back", type: "button" }, "← Back to the question");
+      b.addEventListener("click", () => __matGoBack());
+      main.appendChild(b);
+    }
+    const target = parts[2] != null && document.getElementById("sec-" + c.id + "-" + parts[2]);
+    if (target) {
+      target.classList.add("mat-hit");
+      setTimeout(() => { target.scrollIntoView({ block: "start" }); }, 0);
+    }
     return;
   }
   if (sub === "exam") {
@@ -1002,6 +1014,8 @@ function problemCard(p, opts = {}) {
   const st = status[p.n];
   card.appendChild(el("div", { class: "card-head" }, `<h3>${p.num || p.n}. ${p.topic}</h3><span class="pill ${st || ""}">${p.ch}${st === "got" ? " · got it" : st === "missed" ? " · redo" : ""}</span>`));
   card.appendChild(el("div", { class: "q" }, R(p.q)));
+  const mat = window.matLinks ? matLinks(p) : "";
+  if (mat) card.appendChild(el("p", { class: "mat-links" }, mat));
   if (!opts.noChecks && p.checks && p.checks.length) {
     const box = el("div", { class: "checks" });
     const ws = p.checks.map((c, i) => checkWidget(c, null, opts.noSolution ? null : p.n + ":" + i, { deferred: !!opts.mock }));
@@ -1016,7 +1030,7 @@ function problemCard(p, opts = {}) {
     actions.appendChild(el("button", { class: "btn ghost small", type: "button", onclick: () => { hint.hidden = !hint.hidden; } }, "Hint"));
     card.appendChild(hint);
   }
-  const sol = el("div", { class: "solution", hidden: "" }, R(p.sol));
+  const sol = el("div", { class: "solution", hidden: "" }, R(p.sol) + (mat ? `<p class="mat-links">${mat}</p>` : ""));
   const solBtn = el("button", { class: "btn ghost small", type: "button", onclick: () => { sol.hidden = !sol.hidden; solBtn.textContent = sol.hidden ? "Show solution" : "Hide solution"; } }, "Show solution");
   if (!opts.noSolution) actions.appendChild(solBtn);
   const mark = (v) => { const s = store.get("probs", {}); s[p.n] = v; store.set("probs", s); const pill = card.querySelector(".pill"); pill.className = "pill " + v; pill.textContent = p.ch + (v === "got" ? " · got it" : " · redo"); };
@@ -1468,7 +1482,10 @@ VIEWS.drills = main => {
     const f = box.querySelector("input"); if (f) f.focus();
   };
   next.addEventListener("click", runOne);
-  card.appendChild(el("h2", {}, DRILLS[id].name)); card.appendChild(box);
+  card.appendChild(el("h2", {}, DRILLS[id].name));
+  const dmat = window.drillLinks ? drillLinks(id) : "";
+  if (dmat) card.appendChild(el("p", { class: "mat-links" }, dmat));
+  card.appendChild(box);
   main.appendChild(card);
   runOne();
 };

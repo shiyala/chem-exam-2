@@ -527,12 +527,13 @@
 
     const list = el("ol", { class: "mock-list" });
     exam.forEach((q, i) => {
-      const li = el("li", { class: "mock-q" });
+      const li = el("li", { class: "mock-q", id: "mq" + (i + 1) });
+      const mat = window.matLinks ? matLinks(q) : "";
       li.innerHTML = `<div class="mock-qhead"><span class="mock-tag">${q.ch} · ${q.topic}</span><span class="mock-pts">5 pts</span></div>
         <div class="mock-text">${R(minus(q.q))}</div>
         <div class="mock-space" style="height:${q.space}cm"></div>
         <button class="btn small ghost mock-show" type="button">Show answer</button>
-        <div class="mock-ans" hidden>${R(minus(q.key))}</div>`;
+        <div class="mock-ans" hidden>${R(minus(q.key))}${mat ? `<p class="mat-links">${mat}</p>` : ""}</div>`;
       li.querySelector(".mock-show").addEventListener("click", e => {
         const a = li.querySelector(".mock-ans"); a.hidden = !a.hidden; e.target.textContent = a.hidden ? "Show answer" : "Hide answer";
       });
@@ -546,7 +547,7 @@
     paper.appendChild(sheet);
 
     const key = el("section", { class: "mock-key" });
-    key.innerHTML = `<h2>Answer key · Exam #${seed}</h2><ol>${exam.map(q => `<li>${R(minus(q.key))}</li>`).join("")}</ol>`;
+    key.innerHTML = `<h2>Answer key · Exam #${seed}</h2><ol>${exam.map(q => `<li>${R(minus(q.key))}${window.matText && matText(q) ? `<div class="mat-key">${R(matText(q))}</div>` : ""}</li>`).join("")}</ol>`;
     paper.appendChild(key);
     main.appendChild(paper);
 
