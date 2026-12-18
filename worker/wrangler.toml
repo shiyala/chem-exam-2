@@ -8,9 +8,10 @@ compatibility_date = "2026-10-01"
 compatibility_flags = ["nodejs_compat"]
 # Keep the workers.dev address the sites call, alongside the route below.
 workers_dev = true
-# chem101.app/exam-3 serves the Exam 3 site (see the top of src/index.js).
+# chem101.app/exam-3 and chem101.app/final serve the Exam 3 site and the final quiz (see the top of src/index.js).
 routes = [
-  { pattern = "chem101.app/exam-3*", zone_name = "chem101.app" }
+  { pattern = "chem101.app/exam-3*", zone_name = "chem101.app" },
+  { pattern = "chem101.app/final*", zone_name = "chem101.app" }
 ]
 # Keep variables added in the dashboard when this file is redeployed.
 keep_vars = true
