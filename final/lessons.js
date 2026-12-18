@@ -12,7 +12,7 @@ var LESSONS = {
       "Conservation of mass: in a closed system the total mass is the same before and after any change."
     ],
     ex: {
-      q: "Classify each sample:\n(a) neon gas\n(b) sucrose, C₁₂H₂₂O₁₁\n(c) sand mixed with iron filings\n(d) vinegar",
+      q: "(a) neon gas\n(b) sucrose, C₁₂H₂₂O₁₁\n(c) sand mixed with iron filings\n(d) vinegar\nClassify each sample:",
       steps: [
         "Neon is a single kind of atom listed on the periodic table, so (a) is an element.",
         "Sucrose is C, H and O chemically combined in a fixed ratio, so (b) is a compound.",
@@ -38,7 +38,7 @@ var LESSONS = {
       "Signs of a chemical change: a gas made by a reaction, a precipitate, a color change, light, or unexpected heat."
     ],
     ex: {
-      q: "Sort these changes as physical or chemical:\n(a) a candle's wax melts\n(b) the wick burns\n(c) dry ice sublimes\n(d) a silver spoon tarnishes",
+      q: "(a) a candle's wax melts\n(b) the wick burns\n(c) dry ice sublimes\n(d) a silver spoon tarnishes\nSort these changes as physical or chemical:",
       steps: [
         "Melting turns solid wax into liquid wax; it is still wax, so (a) is physical.",
         "Burning turns the wick into CO₂, H₂O and ash, which are new substances, so (b) is chemical.",
@@ -430,7 +430,7 @@ var LESSONS = {
       "Combustion: a fuel reacts with O₂. A hydrocarbon burns to CO₂ and H₂O."
     ],
     ex: {
-      q: "Classify each reaction:\n(a) 2H₂O₂ → 2H₂O + O₂\n(b) Zn + 2AgNO₃ → Zn(NO₃)₂ + 2Ag\n(c) CaO + CO₂ → CaCO₃\n(d) C₂H₅OH + 3O₂ → 2CO₂ + 3H₂O",
+      q: "(a) 2H₂O₂ → 2H₂O + O₂\n(b) Zn + 2AgNO₃ → Zn(NO₃)₂ + 2Ag\n(c) CaO + CO₂ → CaCO₃\n(d) C₂H₅OH + 3O₂ → 2CO₂ + 3H₂O\nClassify each reaction:",
       steps: [
         "In (a) one reactant splits into two products: decomposition.",
         "In (b) elemental Zn takes the place of Ag in the compound: single replacement.",
@@ -695,7 +695,7 @@ var LESSONS = {
       "A formation reaction makes 1 mol of one compound from its elements in their standard states: H₂(g) + ½O₂(g) → H₂O(l)."
     ],
     ex: {
-      q: "Find ΔH° for C₂H₅OH(l) + 3O₂(g) → 2CO₂(g) + 3H₂O(l).\nΔH°f (kJ/mol): C₂H₅OH(l) −277.7, CO₂(g) −393.5, H₂O(l) −285.8",
+      q: "ΔH°f (kJ/mol): C₂H₅OH(l) −277.7, CO₂(g) −393.5, H₂O(l) −285.8\nFind ΔH° for C₂H₅OH(l) + 3O₂(g) → 2CO₂(g) + 3H₂O(l).",
       steps: [
         "Products: 2(−393.5) + 3(−285.8) = −787.0 + (−857.4) = −1644.4 kJ.",
         "Reactants: 1(−277.7) + 3(0) = −277.7 kJ, since O₂(g) is an element in its standard state.",
@@ -777,7 +777,7 @@ var LESSONS = {
       "s orbitals are spheres; p orbitals are dumbbells with one nodal plane through the nucleus."
     ],
     ex: {
-      q: "Which set of quantum numbers (n, l, mₗ, mₛ) is not allowed, and why?\n(a) 4, 2, −2, +½\n(b) 3, 3, 1, −½\n(c) 2, 1, 0, +½",
+      q: "(a) 4, 2, −2, +½\n(b) 3, 3, 1, −½\n(c) 2, 1, 0, +½\nWhich set of quantum numbers (n, l, mₗ, mₛ) is not allowed, and why?",
       steps: [
         "In (a), n = 4 allows l = 0 to 3, so l = 2 is fine; mₗ = −2 is within −2 to +2. Allowed: a 4d electron.",
         "In (b), n = 3 allows only l = 0, 1 or 2. l = 3 is too large, so (b) is not allowed.",
@@ -856,7 +856,7 @@ var LESSONS = {
       "Ionic solids have high melting points and conduct when melted or dissolved; molecular substances usually melt lower and do not conduct."
     ],
     ex: {
-      q: "Classify the bonding in each:\n(a) CaBr₂\n(b) PCl₃\n(c) KNO₃\n(d) solid copper",
+      q: "(a) CaBr₂\n(b) PCl₃\n(c) KNO₃\n(d) solid copper\nClassify the bonding in each:",
       steps: [
         "(a) Ca is a metal and Br is a nonmetal, so CaBr₂ is ionic.",
         "(b) P and Cl are both nonmetals, so PCl₃ is covalent.",
@@ -882,7 +882,7 @@ var LESSONS = {
       "A larger ΔEN means a more polar bond."
     ],
     ex: {
-      q: "Classify each bond and mark any partial charges: (a) O–H, (b) C–S, (c) Na–Cl.\nEN: H 2.1, C 2.5, S 2.5, Cl 3.0, O 3.5, Na 0.9",
+      q: "EN: H 2.1, C 2.5, S 2.5, Cl 3.0, O 3.5, Na 0.9\nClassify each bond and mark any partial charges: (a) O–H, (b) C–S, (c) Na–Cl.",
       steps: [
         "(a) O–H: ΔEN = 3.5 − 2.1 = 1.4, between 0.4 and 1.8, so polar covalent with O δ− and H δ+.",
         "(b) C–S: ΔEN = 2.5 − 2.5 = 0.0, so nonpolar covalent.",
@@ -1040,7 +1040,7 @@ var LESSONS = {
       "More shared pairs make a bond shorter and stronger: a triple bond beats a double, which beats a single."
     ],
     ex: {
-      q: "Estimate ΔH for CH₄(g) + Cl₂(g) → CH₃Cl(g) + HCl(g).\nBond enthalpies (kJ/mol): C–H 413, Cl–Cl 242, C–Cl 339, H–Cl 431",
+      q: "Bond enthalpies (kJ/mol): C–H 413, Cl–Cl 242, C–Cl 339, H–Cl 431\nEstimate ΔH for CH₄(g) + Cl₂(g) → CH₃Cl(g) + HCl(g).",
       steps: [
         "Only one C–H bond actually breaks; the other three C–H bonds are on both sides and cancel.",
         "Bonds broken: one C–H + one Cl–Cl = 413 + 242 = 655 kJ.",

@@ -16,8 +16,8 @@
   const unb64 = s => decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/"))));
   function explainLink(item, pick) {
     const p = pick != null && pick !== 0 ? "&p=" + pick : "";
-    if (item.id && !item.gen) return "explain.html#id=" + encodeURIComponent(item.id) + p;
-    return "explain.html#g=" + b64(JSON.stringify({ ch: item.ch, t: item.t, q: item.q, c: item.c, why: item.why, steps: item.steps })) + p;
+    if (item.id && !item.gen) return "explain.html?v=2#id=" + encodeURIComponent(item.id) + p;
+    return "explain.html?v=2#g=" + b64(JSON.stringify({ ch: item.ch, t: item.t, q: item.q, c: item.c, why: item.why, steps: item.steps })) + p;
   }
   root.QV = { esc, qHTML, stepsHTML, explainLink, b64, unb64 };
 })(typeof window !== "undefined" ? window : globalThis);
