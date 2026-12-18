@@ -84,7 +84,15 @@ main { max-width: 680px; padding: 14px 14px calc(170px + env(safe-area-inset-bot
 #alltime { font-size: 12px; display: block; }
 .qcard { padding: 16px 14px; }
 .qmeta { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
-.qtext { font-size: 1.13rem; line-height: 1.45; margin: 0 0 14px; font-weight: 500; }
+.qtext { margin: 0 0 14px; }
+.qgiven { background: var(--surface-2); border-left: 3px solid var(--accent); border-radius: 8px; padding: 8px 12px; margin: 0 0 10px; font-size: 1.02rem; line-height: 1.5; }
+.qgiven .gline + .gline { margin-top: 4px; }
+.qask { font-size: 1.13rem; line-height: 1.45; margin: 0; font-weight: 600; }
+.steps { margin: 6px 0 0; padding-left: 1.4em; }
+.steps li { margin: 4px 0; padding-left: 2px; line-height: 1.45; }
+.steps li::marker { font-weight: 700; color: var(--muted); }
+.fb .stephead { display: block; margin-top: 8px; font-weight: 600; }
+.fb .xlink { display: inline-block; margin-top: 10px; font-weight: 600; padding: 4px 0; }
 .opts { display: flex; flex-direction: column; gap: 10px; }
 .opt { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 10px 14px; text-align: left; font: inherit; font-size: 17px; line-height: 1.35; color: var(--text); background: var(--surface); border: 2px solid var(--border); border-radius: 14px; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .opt:active:not(:disabled) { transform: scale(.99); background: var(--surface-2); }
@@ -144,13 +152,14 @@ footer { max-width: 680px; margin: 0 auto; padding: 0 14px; color: var(--muted);
   <p><a href="https://shiyala.github.io/chem-exam-2/">Exam 2 study site</a> · <a href="https://chem101.app/exam-3/">Exam 3 study site</a></p>
 </footer>
 <script>var BANK = [];</script>
-<script src="topics.js?v=1"></script>
-<script src="bank/ch1-3.js?v=1"></script>
-<script src="bank/ch4-5.js?v=1"></script>
-<script src="bank/ch6-9.js?v=1"></script>
-<script src="gen.js?v=1"></script>
+<script src="topics.js?v=2"></script>
+<script src="bank/ch1-3.js?v=2"></script>
+<script src="bank/ch4-5.js?v=2"></script>
+<script src="bank/ch6-9.js?v=2"></script>
+<script src="gen.js?v=2"></script>
 <script src="eval.js?v=1"></script>
-<script src="final.js?v=1"></script>
+<script src="qview.js?v=1"></script>
+<script src="final.js?v=2"></script>
 <script src="calc.js?v=36"></script>
 <script src="ptable.js?v=1"></script>
 <script>

@@ -70,7 +70,7 @@
   function missIndex(item) { return S.misses.findIndex(m => m.key === item.key); }
   function addMiss(item) {
     if (missIndex(item) >= 0) return;
-    S.misses.push(item.gen ? { key: item.key, item: { ch: item.ch, t: item.t, q: item.q, c: item.c, why: item.why } } : { key: item.key });
+    S.misses.push(item.gen ? { key: item.key, item: { ch: item.ch, t: item.t, q: item.q, c: item.c, why: item.why, steps: item.steps, gen: item.gen } } : { key: item.key });
     if (S.misses.length > 200) S.misses.shift();
   }
   function missToItem(m) { return m.item ? Object.assign({ key: m.key, fromMiss: true }, m.item) : byId[m.key] ? Object.assign({ key: m.key, fromMiss: true }, byId[m.key]) : null; }
@@ -99,12 +99,14 @@
     }
     cur = item; answered = false;
     order = shuffle(item.c.map((_, i) => i));
+    // remember the open question, so coming back from an explanation page doesn't skip it
+    S.cur = { it: item, order, mode };
     save(); render();
   }
 
   function answer(pos) {
     if (answered || !cur) return;
-    answered = true;
+    answered = true; S.cur = null;
     const pick = order[pos], right = pick === 0;
     session.a++; S.total.a++; if (right) { session.r++; S.total.r++; }
     const st = S.stats[cur.t] = S.stats[cur.t] || { a: 0, r: 0 }; st.a++; if (right) st.r++;
@@ -119,9 +121,11 @@
     });
     const fb = $("fb");
     fb.className = "fb " + (right ? "ok" : "no");
+    const link = QV.explainLink(cur, pick);
     fb.innerHTML = right
-      ? `<b>✓ Right.</b>${cur.fromMiss ? " That one is off your misses list." : ""} <span class="why">${esc(cur.why)}</span>`
-      : `<b>✗ The answer is ${esc(cur.c[0])}.</b> <span class="why">${esc(cur.why)}</span>`;
+      ? `<b>✓ Right.</b>${cur.fromMiss ? " That one is off your misses list." : ""} <span class="why">${esc(cur.why)}</span><a class="xlink" href="${esc(link)}">See the steps and the lesson →</a>`
+      : `<b>✗ The answer is ${esc(cur.c[0])}.</b>${cur.steps && cur.steps.length ? `<span class="stephead">How to get it:</span>${QV.stepsHTML(cur.steps)}` : ` <span class="why">${esc(cur.why)}</span>`}<a class="xlink" href="${esc(link)}">Full explanation and lesson →</a>`;
+    fb.querySelector(".xlink").addEventListener("click", () => clearTimeout(timer));
     fb.hidden = false;
     $("next").hidden = false;
     $("next").textContent = mode === "review" && !S.misses.length ? "All cleared. Back to practice" : "Next question";
@@ -144,7 +148,7 @@
     const it = cur;
     $("qcard").innerHTML = `
       <div class="qmeta"><span class="pill">Ch ${it.ch} · ${esc(it.t)}</span>${mode === "review" ? '<span class="pill missed">Review</span>' : it.fromMiss ? '<span class="pill missed">Missed before</span>' : ""}</div>
-      <p class="qtext">${esc(it.q)}</p>
+      <div class="qtext">${QV.qHTML(it.q)}</div>
       <div class="opts" role="group" aria-label="Choices">${order.map((ci, i) => `<button class="opt" type="button" data-i="${i}"><span class="key">${"ABCD"[i] || i + 1}</span><span class="otext">${esc(it.c[ci])}</span></button>`).join("")}</div>
       <div id="fb" class="fb" hidden aria-live="polite"></div>
       <button id="next" class="btn big" type="button" hidden>Next question</button>`;
@@ -188,6 +192,14 @@
       if (n != null && !answered && document.querySelectorAll(".opt")[n]) { e.preventDefault(); answer(n); }
       else if ((e.key === "Enter" || e.key === " ") && answered && !$("next").hidden && document.activeElement?.id !== "next") { e.preventDefault(); next(); }
     });
+    // pick up the question that was open when this page was left
+    const c = S.cur;
+    if (c && c.it && Array.isArray(c.order)) {
+      const fresh = byId[c.it.key] ? Object.assign({ key: c.it.key }, c.it.fromMiss ? { fromMiss: true } : {}, byId[c.it.key]) : c.it;
+      if (fresh.c && fresh.c.length === c.order.length && S.chapters.includes(fresh.ch)) {
+        cur = fresh; order = c.order; answered = false; if (c.mode === "review" && S.misses.length) mode = "review"; render(); return;
+      }
+    }
     next();
   }
   window.__final = { state: () => S, pools, next, answer, cur: () => cur, order: () => order, setMode: m => { mode = m; } };
