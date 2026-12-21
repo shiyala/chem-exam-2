@@ -87,6 +87,10 @@ main { max-width: 680px; padding: 14px 14px calc(170px + env(safe-area-inset-bot
 .qtext { margin: 0 0 14px; }
 .qgiven { background: var(--surface-2); border-left: 3px solid var(--accent); border-radius: 8px; padding: 8px 12px; margin: 0 0 10px; font-size: 1.02rem; line-height: 1.5; }
 .qgiven .gline + .gline { margin-top: 4px; }
+.qconst { border: 1px solid var(--border, rgba(127,127,127,.35)); border-radius: 8px; padding: 6px 12px 8px; margin: 0 0 10px; font-size: .98rem; line-height: 1.45; }
+.qconst .qclabel { font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .7; margin-bottom: 2px; }
+.qconst .cline { overflow-wrap: anywhere; }
+.qconst .cline + .cline { margin-top: 3px; }
 .qask { font-size: 1.13rem; line-height: 1.45; margin: 0; font-weight: 600; }
 .steps { margin: 6px 0 0; padding-left: 1.4em; }
 .steps li { margin: 4px 0; padding-left: 2px; line-height: 1.45; }
@@ -156,10 +160,10 @@ footer { max-width: 680px; margin: 0 auto; padding: 0 14px; color: var(--muted);
 <script src="bank/ch1-3.js?v=2"></script>
 <script src="bank/ch4-5.js?v=2"></script>
 <script src="bank/ch6-9.js?v=2"></script>
-<script src="gen.js?v=2"></script>
+<script src="gen.js?v=3"></script>
 <script src="eval.js?v=1"></script>
-<script src="qview.js?v=2"></script>
-<script src="final.js?v=2"></script>
+<script src="qview.js?v=3"></script>
+<script src="final.js?v=3"></script>
 <script src="calc.js?v=36"></script>
 <script src="ptable.js?v=1"></script>
 <script>

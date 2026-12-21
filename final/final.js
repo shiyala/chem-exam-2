@@ -148,7 +148,7 @@
     const it = cur;
     $("qcard").innerHTML = `
       <div class="qmeta"><span class="pill">Ch ${it.ch} · ${esc(it.t)}</span>${mode === "review" ? '<span class="pill missed">Review</span>' : it.fromMiss ? '<span class="pill missed">Missed before</span>' : ""}</div>
-      <div class="qtext">${QV.qHTML(it.q)}</div>
+      <div class="qtext">${QV.qHTML(it.q, it)}</div>
       <div class="opts" role="group" aria-label="Choices">${order.map((ci, i) => `<button class="opt" type="button" data-i="${i}"><span class="key">${"ABCD"[i] || i + 1}</span><span class="otext">${esc(it.c[ci])}</span></button>`).join("")}</div>
       <div id="fb" class="fb" hidden aria-live="polite"></div>
       <button id="next" class="btn big" type="button" hidden>Next question</button>`;
