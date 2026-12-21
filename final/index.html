@@ -131,6 +131,28 @@ main { max-width: 680px; padding: 14px 14px calc(170px + env(safe-area-inset-bot
 footer { max-width: 680px; margin: 0 auto; padding: 0 14px; color: var(--muted); font-size: 13px; }
 .pt-fab { bottom: calc(76px + env(safe-area-inset-bottom)) !important; }
 @media (min-width: 720px) { body.calc-open main { padding-bottom: 170px; } }
+/* Split view: the periodic table and the calculator stay open together, side by side (stacked on phones), and the question stays readable above them */
+body.pt-open { overflow: auto !important; }
+body.pt-open .pt-over { inset: auto 0 0 0 !important; height: 46vh; height: 46dvh; background: none !important; pointer-events: none; padding: 0 !important; align-items: stretch !important; justify-content: flex-start !important; z-index: 45; }
+body.pt-open .pt-box { pointer-events: auto; max-width: none !important; width: 100%; height: 100%; max-height: none !important; border-radius: 16px 16px 0 0 !important; border: 1px solid var(--border); box-shadow: 0 -6px 24px rgba(0,0,0,.18); }
+body.pt-open .pt-legend { display: none; }
+body.pt-open .pt-info { padding: 6px 12px; min-height: 0; }
+body.pt-open .pt-top { padding: 6px 12px; }
+body.pt-open .pt-grid { grid-template-columns: repeat(18, minmax(36px, 1fr)); min-width: 680px; gap: 2px; }
+body.pt-open .pt-cell { min-height: 40px; }
+body.pt-open .pt-cell .pt-s { font-size: 14px; }
+body.pt-open main { padding-bottom: calc(46vh + 24px) !important; }
+@media (min-width: 720px) {
+  body.pt-open.calc-open .pt-box { width: calc(100% - 352px); }
+  body.pt-open .calc-panel { left: auto !important; top: auto !important; right: 0 !important; bottom: 0 !important; width: 344px; height: 46vh; height: 46dvh; overflow: auto; border-radius: 16px 16px 0 0; box-sizing: border-box; }
+  body.pt-open .calc-head { cursor: default; }
+}
+@media (max-width: 719px) {
+  body.pt-open .pt-over { inset: 0 0 auto 0 !important; height: 40vh; height: 40dvh; }
+  body.pt-open .pt-box { border-radius: 0 0 16px 16px !important; }
+  body.pt-open main { padding-top: calc(40vh + 12px); }
+  body.pt-open .pt-fab, body.pt-open .calc-fab { z-index: 46; }
+}
 </style>
 </head>
 <body>
@@ -174,6 +196,8 @@ footer { max-width: 680px; margin: 0 auto; padding: 0 14px; color: var(--muted);
 <script src="calc.js?v=36"></script>
 <script src="ptable.js?v=1"></script>
 <script>
+  // Opening the periodic table on a computer also opens the calculator beside it
+  (function () { var c = window.__calc, b = document.querySelector(".pt-fab"); if (!c || !b) return; b.addEventListener("click", function () { if (window.innerWidth >= 720 && c.panel.hidden) { c.show(); var x = document.querySelector(".pt-x"); if (x) x.focus(); } }); })();
   (function () { var c = window.__calc; if (!c) return; var fix = function () { c.fab.classList.add("solo"); }; fix(); window.addEventListener("hashchange", fix); document.querySelector(".calc-panel .chip-x").addEventListener("click", function () { setTimeout(fix, 0); }); })();
 </script>
 </body>
