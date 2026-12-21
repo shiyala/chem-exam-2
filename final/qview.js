@@ -36,6 +36,34 @@
     }
     return out;
   }
+  // Structural formulas drawn as SVG. atoms [label, x, y]; bonds [i, j, order]; lp = lone-pair dots [x1, y1, x2, y2]; tags = small labels [text, x, y]
+  const MOLS = {
+    "OCH-CH2-CN": { w: 330, h: 125, atoms: [["O", 25, 62], ["C", 90, 62], ["H", 90, 14], ["C", 165, 62], ["H", 165, 14], ["H", 165, 110], ["C", 240, 62], ["N", 305, 62]],
+      bonds: [[0, 1, 2], [1, 2, 1], [1, 3, 1], [3, 4, 1], [3, 5, 1], [3, 6, 1], [6, 7, 3]],
+      lp: [[19, 42, 31, 42], [19, 82, 31, 82], [321, 56, 321, 68]] },
+    "OCH-CH2-CN-num": { w: 330, h: 125, atoms: [["O", 25, 62], ["C", 90, 62], ["H", 90, 14], ["C", 165, 62], ["H", 165, 110], ["H", 165, 14], ["C", 240, 62], ["N", 305, 62]],
+      bonds: [[0, 1, 2], [1, 2, 1], [1, 3, 1], [3, 4, 1], [3, 5, 1], [3, 6, 1], [6, 7, 3]],
+      lp: [[19, 42, 31, 42], [19, 82, 31, 82], [321, 56, 321, 68]], tags: [["C1", 106, 86], ["C2", 183, 86], ["C3", 240, 92]] },
+    "H2C=CH2": { w: 260, h: 125, atoms: [["H", 40, 20], ["H", 40, 104], ["C", 95, 62], ["C", 165, 62], ["H", 220, 20], ["H", 220, 104]],
+      bonds: [[0, 2, 1], [1, 2, 1], [2, 3, 2], [3, 4, 1], [3, 5, 1]] },
+    "H3C-CN": { w: 280, h: 125, atoms: [["H", 25, 62], ["H", 90, 14], ["H", 90, 110], ["C", 90, 62], ["C", 165, 62], ["N", 240, 62]],
+      bonds: [[0, 3, 1], [1, 3, 1], [2, 3, 1], [3, 4, 1], [4, 5, 3]], lp: [[256, 56, 256, 68]] },
+    "H2C=CH-CN": { w: 330, h: 125, atoms: [["H", 30, 20], ["H", 30, 104], ["C", 85, 62], ["C", 160, 62], ["H", 160, 14], ["C", 235, 62], ["N", 305, 62]],
+      bonds: [[0, 2, 1], [1, 2, 1], [2, 3, 2], [3, 4, 1], [3, 5, 1], [5, 6, 3]], lp: [[321, 56, 321, 68]] }
+  };
+  function molSVG(key) {
+    const m = MOLS[key]; if (!m) return "";
+    const A = m.atoms, gap = 13, out = [];
+    for (const [i, j, o] of m.bonds) {
+      const [, x1, y1] = A[i], [, x2, y2] = A[j], dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, px = -uy, py = ux;
+      const offs = o === 1 ? [0] : o === 2 ? [-4, 4] : [-6, 0, 6];
+      for (const k of offs) out.push(`<line x1="${(x1 + ux * gap + px * k).toFixed(1)}" y1="${(y1 + uy * gap + py * k).toFixed(1)}" x2="${(x2 - ux * gap + px * k).toFixed(1)}" y2="${(y2 - uy * gap + py * k).toFixed(1)}"/>`);
+    }
+    const atoms = A.map(([t, x, y]) => `<text x="${x}" y="${y}" class="${t === "H" ? "mh" : "ma"}">${t}</text>`).join("");
+    const dots = (m.lp || []).map(([a, b, c, d]) => `<circle cx="${a}" cy="${b}" r="2.6"/><circle cx="${c}" cy="${d}" r="2.6"/>`).join("");
+    const tags = (m.tags || []).map(([t, x, y]) => `<text x="${x}" y="${y}" class="mt">${t}</text>`).join("");
+    return `<div class="mol"><svg viewBox="0 0 ${m.w} ${m.h}" role="img" aria-label="Structural formula"><g class="mb">${out.join("")}</g>${atoms}<g class="ml">${dots}</g>${tags}</svg></div>`;
+  }
   // Givens on their own lines in a box, constants in their own box, the actual question last and bold
   function qHTML(q, item) {
     const lines = String(q).split("\n").map(s => s.trim()).filter(Boolean);
@@ -47,6 +75,7 @@
     const consts = moved.filter(m => !found.some(f => lead(f) === lead(m))).concat(found);
     return (data.length ? `<div class="qgiven">${data.map(l => `<div class="gline">${esc(l)}</div>`).join("")}</div>` : "")
       + (consts.length ? `<div class="qconst"><div class="qclabel">Given</div>${consts.map(l => `<div class="cline">${esc(l)}</div>`).join("")}</div>` : "")
+      + (item && item.mol ? molSVG(item.mol) : "")
       + `<p class="qask">${esc(ask)}</p>`;
   }
   function stepsHTML(steps) {
@@ -57,8 +86,8 @@
   const unb64 = s => decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/"))));
   function explainLink(item, pick) {
     const p = pick != null && pick !== 0 ? "&p=" + pick : "";
-    if (item.id && !item.gen) return "explain.html?v=4#id=" + encodeURIComponent(item.id) + p;
-    return "explain.html?v=4#g=" + b64(JSON.stringify({ ch: item.ch, t: item.t, q: item.q, c: item.c, why: item.why, steps: item.steps })) + p;
+    if (item.id && !item.gen) return "explain.html?v=5#id=" + encodeURIComponent(item.id) + p;
+    return "explain.html?v=5#g=" + b64(JSON.stringify({ ch: item.ch, t: item.t, q: item.q, c: item.c, why: item.why, steps: item.steps })) + p;
   }
-  root.QV = { esc, qHTML, constsFor, stepsHTML, explainLink, b64, unb64 };
+  root.QV = { esc, qHTML, constsFor, molSVG, stepsHTML, explainLink, b64, unb64 };
 })(typeof window !== "undefined" ? window : globalThis);

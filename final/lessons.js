@@ -1067,7 +1067,8 @@ var LESSONS = {
       "The unhybridized p orbitals left on sp and sp² atoms form π bonds."
     ],
     ex: {
-      q: "Give the hybridization of each carbon and the nitrogen in acetonitrile, H₃C–C≡N.",
+      mol: "H3C-CN",
+      q: "Give the hybridization of each carbon and the nitrogen in acetonitrile, H₃C–C≡N (drawn below).",
       steps: [
         "The CH₃ carbon has 4 bonded atoms (3 H and 1 C) and no lone pairs: 4 domains, so sp³.",
         "The middle carbon has 2 bonded atoms (C and N) and no lone pairs; the triple bond is one domain. 2 domains, so sp.",
@@ -1092,7 +1093,8 @@ var LESSONS = {
       "π bonds come from unhybridized p orbitals, so they form only at sp and sp² atoms."
     ],
     ex: {
-      q: "How many σ and π bonds are in acrylonitrile, H₂C=CH–C≡N?",
+      mol: "H2C=CH-CN",
+      q: "How many σ and π bonds are in acrylonitrile, H₂C=CH–C≡N (drawn below)?",
       steps: [
         "Atoms: 3 C + 3 H + 1 N = 7. There is no ring, so there are 7 − 1 = 6 connections: 6σ.",
         "Check by listing: 3 C–H, C=C, C–C and C≡N each have one σ bond, which makes 6.",

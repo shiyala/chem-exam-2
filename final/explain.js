@@ -21,7 +21,7 @@
       <h2>Lesson: ${esc(t)}</h2>
       <p>${esc(l.sum)}</p>
       <h3>Key rules</h3><ul>${(l.rules || []).map(r => `<li>${esc(r)}</li>`).join("")}</ul>
-      ${l.ex ? `<h3>Worked example</h3><div class="ex">${qHTML(l.ex.q, { q: l.ex.q, steps: l.ex.steps, c: [l.ex.a] })}${stepsHTML(l.ex.steps)}<p class="ans">Answer: ${esc(l.ex.a)}</p></div>` : ""}
+      ${l.ex ? `<h3>Worked example</h3><div class="ex">${qHTML(l.ex.q, { q: l.ex.q, steps: l.ex.steps, c: [l.ex.a], mol: l.ex.mol })}${stepsHTML(l.ex.steps)}<p class="ans">Answer: ${esc(l.ex.a)}</p></div>` : ""}
       <h3>Common mistakes</h3><ul>${(l.traps || []).map(r => `<li>${esc(r)}</li>`).join("")}</ul>
     </section>`;
   }
