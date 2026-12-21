@@ -1164,11 +1164,11 @@ var LESSONS = {
   "Ideal gas law": {
     sum: "The ideal gas law, PV = nRT, relates pressure, volume, moles and temperature for a single set of conditions. Rearranged, it also gives a gas's molar mass and density.",
     rules: [
-      "PV = nRT with R = 0.08206 L·atm/(mol·K): P in atm, V in L, T in K.",
+      "PV = nRT with V in L and T in K. Pick R to match the pressure unit: 0.08206 L·atm/(mol·K) for atm, 62.36 L·mmHg/(mol·K) for mmHg or torr, 8.314 L·kPa/(mol·K) for kPa.",
       "Molar mass M = mass ÷ n, or M = dRT ÷ P.",
       "Gas density d = PM ÷ RT, in g/L.",
       "At STP (0 °C, 1 atm) one mole of an ideal gas fills 22.4 L.",
-      "Before using R, convert mmHg or torr to atm (divide by 760) and mL to L."
+      "Use the R that matches the pressure unit you were given, and convert mL to L."
     ],
     ex: {
       q: "A 1.25 g sample of an unknown gas fills 0.750 L at 35.0 °C and 0.955 atm. What is its molar mass?",
@@ -1181,7 +1181,7 @@ var LESSONS = {
       a: "44.1 g/mol"
     },
     traps: [
-      "R = 0.08206 only works with atm, L, mol and K; pressure in mmHg or volume in mL gives wrong answers.",
+      "R must match the pressure unit: 0.08206 with atm, 62.36 with mmHg or torr, 8.314 with kPa. Mixing them, or leaving V in mL, gives wrong answers.",
       "Forgetting to convert to kelvin is the most common error.",
       "22.4 L/mol applies only at STP; at any other conditions use PV = nRT."
     ]
@@ -1200,9 +1200,9 @@ var LESSONS = {
       q: "H₂ is collected over water at 22.0 °C in a 0.355 L container at a total pressure of 748 torr. Water's vapor pressure at 22.0 °C is 19.8 torr. How many moles of H₂ were collected?",
       steps: [
         "P(H₂) = 748 − 19.8 = 728.2 torr, good to the units place (728 torr).",
-        "Convert: 728.2 torr ÷ 760 torr/atm = 0.9582 atm.",
+        "The pressure is in torr, so use R = 62.36 L·torr/(mol·K) and keep P = 728.2 torr.",
         "T = 22.0 + 273.15 = 295.15 K.",
-        "n = PV ÷ RT = (0.9582 × 0.355) ÷ (0.08206 × 295.15) = 0.3402 ÷ 24.22 = 0.01405 mol.",
+        "n = PV ÷ RT = (728.2 × 0.355) ÷ (62.36 × 295.15) = 258.5 ÷ 18,406 = 0.01405 mol.",
         "Round to 3 sig figs."
       ],
       a: "0.0140 mol H₂"

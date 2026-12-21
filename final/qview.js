@@ -12,7 +12,8 @@
     { test: /2\.179 × 10⁻¹⁸/, inQ: /2\.179/, show: () => "R_H = 2.179 × 10⁻¹⁸ J (Bohr: Eₙ = −R_H ÷ n²)" },
     { test: /1\.097 × 10⁷/, inQ: /1\.097/, show: () => "Rydberg constant = 1.097 × 10⁷ m⁻¹" },
     { test: /0\.08206/, inQ: /0\.08206/, show: () => "R = 0.08206 L·atm/(mol·K)" },
-    { test: /R = 8\.314|8\.314 J|× 8\.314/, inQ: /8\.314/, show: () => "R = 8.314 J/(mol·K)" },
+    { test: /62\.36/, inQ: /62\.36/, show: () => "R = 62.36 L·mmHg/(mol·K) = 62.36 L·torr/(mol·K)" },
+    { test: /R = 8\.314|8\.314 J|× 8\.314|8\.314 L·kPa/, inQ: /8\.314/, show: s => /L·kPa/.test(s) ? "R = 8.314 L·kPa/(mol·K)" : "R = 8.314 J/(mol·K)" },
     { test: /\+ 273/, inQ: /\+ 273/, show: s => /273\.15/.test(s) ? "K = °C + 273.15" : "K = °C + 273" },
     { test: /\bSTP\b/, inQ: /STP means|STP = |273(\.15)? K/, show: () => "STP = 0 °C (273.15 K) and 1 atm" },
     { test: /760 (mmHg|torr)|÷ 760|\/ ?760/, inQ: /(^|[^\d.])760(?![\d])/, show: () => "1 atm = 760 mmHg = 760 torr" },
@@ -56,8 +57,8 @@
   const unb64 = s => decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/"))));
   function explainLink(item, pick) {
     const p = pick != null && pick !== 0 ? "&p=" + pick : "";
-    if (item.id && !item.gen) return "explain.html?v=3#id=" + encodeURIComponent(item.id) + p;
-    return "explain.html?v=3#g=" + b64(JSON.stringify({ ch: item.ch, t: item.t, q: item.q, c: item.c, why: item.why, steps: item.steps })) + p;
+    if (item.id && !item.gen) return "explain.html?v=4#id=" + encodeURIComponent(item.id) + p;
+    return "explain.html?v=4#g=" + b64(JSON.stringify({ ch: item.ch, t: item.t, q: item.q, c: item.c, why: item.why, steps: item.steps })) + p;
   }
   root.QV = { esc, qHTML, constsFor, stepsHTML, explainLink, b64, unb64 };
 })(typeof window !== "undefined" ? window : globalThis);
